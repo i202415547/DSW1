@@ -1,0 +1,59 @@
+@model ReservaDetalleVM
+@{
+    ViewData["Title"] = "Reserva " + Model.Reserva.CodigoReserva;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var r = Model.Reserva;
+    var puedeCancelar = r.Estado == "Pendiente" || (esAdmin && r.Estado == "Confirmada");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h4 mb-0">Reserva @r.CodigoReserva <span class="badge @EstadoUi.Clase(r.Estado) ms-2">@r.Estado</span></h2>
+    @if (esAdmin) { <a class="btn btn-outline-secondary" asp-controller="Reportes" asp-action="Reservas">Volver al listado</a> }
+    else { <a class="btn btn-outline-secondary" asp-action="Mis">Volver a mis reservas</a> }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card tl-card"><div class="card-body"><div class="small text-muted">Cliente</div><div class="fw-semibold">@r.Cliente</div></div></div></div>
+    <div class="col-md-4"><div class="card tl-card"><div class="card-body"><div class="small text-muted">Registrada el</div><div class="fw-semibold">@r.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</div></div></div></div>
+    <div class="col-md-4"><div class="card tl-card"><div class="card-body"><div class="small text-muted">Total</div><div class="fw-semibold">S/ @r.Total.ToString("N2")</div></div></div></div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle tl-table">
+        <thead><tr><th>Fecha</th><th>Horario</th><th>Cancha</th><th class="text-end">Precio</th><th>Estado de la hora</th></tr></thead>
+        <tbody>
+        @foreach (var d in Model.Detalles)
+        {
+            <tr>
+                <td>@d.Fecha.ToString("dd/MM/yyyy")</td>
+                <td>@d.Rango</td>
+                <td>@d.Cancha</td>
+                <td class="text-end">S/ @d.Precio.ToString("N2")</td>
+                <td>@(d.Activo ? "Reservada" : "Liberada")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    @if (esAdmin && r.Estado == "Pendiente")
+    {
+        <form asp-controller="Reservas" asp-action="Confirmar" method="post">
+            <input type="hidden" name="id" value="@r.IdReserva" />
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path.ToString())" />
+            <button type="submit" class="btn btn-tl">Confirmar reserva</button>
+        </form>
+    }
+    @if (puedeCancelar)
+    {
+        <form asp-controller="Reservas" asp-action="Cancelar" method="post" onsubmit="return confirm('¿Cancelar esta reserva?');">
+            <input type="hidden" name="id" value="@r.IdReserva" />
+            <button type="submit" class="btn btn-outline-danger">Cancelar reserva</button>
+        </form>
+    }
+</div>
+@if (!esAdmin && r.Estado == "Pendiente")
+{
+    <p class="small text-muted mt-3">Presente el código <strong>@r.CodigoReserva</strong> en el local. Su reserva será confirmada por el administrador.</p>
+}

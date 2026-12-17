@@ -1,0 +1,45 @@
+@model Cancha
+@{
+    var esNueva = Model.IdCancha == 0;
+    ViewData["Title"] = esNueva ? "Nueva cancha" : "Editar cancha";
+}
+
+<h2 class="h4 mb-3">@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-7 col-lg-5">
+        <form asp-action="@(esNueva ? "Crear" : "Editar")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="IdCancha" />
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" maxlength="80" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tipo" class="form-label"></label>
+                <input asp-for="Tipo" class="form-control" maxlength="40" placeholder="Ej: Fútbol 7, Fútbol 5, Vóley" />
+                <span asp-validation-for="Tipo" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="PrecioDia" class="form-label"></label>
+                    <input asp-for="PrecioDia" type="number" step="0.01" min="1" class="form-control" />
+                    <span asp-validation-for="PrecioDia" class="text-danger small"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="PrecioNoche" class="form-label"></label>
+                    <input asp-for="PrecioNoche" type="number" step="0.01" min="1" class="form-control" />
+                    <span asp-validation-for="PrecioNoche" class="text-danger small"></span>
+                </div>
+            </div>
+            <p class="small text-muted">La tarifa de noche se aplica desde la hora indicada en <code>appsettings.json</code> (por defecto, 18:00).</p>
+
+            <button type="submit" class="btn btn-tl">@(esNueva ? "Registrar" : "Guardar cambios")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

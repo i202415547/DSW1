@@ -1,0 +1,74 @@
+@model ReporteIngresosVM
+@{
+    ViewData["Title"] = "Reporte de ingresos";
+    var f = Model.Filtro;
+}
+
+<h2 class="h4 mb-3">Ingresos</h2>
+
+<form method="get" class="card tl-card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Desde</label>
+            <input type="date" name="Desde" class="form-control" value="@(f.Desde?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Hasta</label>
+            <input type="date" name="Hasta" class="form-control" value="@(f.Hasta?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Cancha</label>
+            <select name="IdCancha" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var c in Model.Canchas)
+                {
+                    <option value="@c.Value" selected="@(f.IdCancha.HasValue && f.IdCancha.Value.ToString() == c.Value)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-tl">Filtrar</button>
+            <a class="btn btn-outline-secondary" asp-action="Ingresos">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card tl-card"><div class="card-body">
+            <div class="small text-muted">Ingresos del filtro (reservas confirmadas)</div>
+            <div class="fs-3 fw-bold text-tl">S/ @Model.TotalIngresos.ToString("N2")</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card tl-card"><div class="card-body">
+            <div class="small text-muted">Filas encontradas (fecha y cancha)</div>
+            <div class="fs-3 fw-bold">@Model.Resultado.Total</div>
+        </div></div>
+    </div>
+</div>
+
+@if (!Model.Resultado.Items.Any())
+{
+    <div class="alert alert-info">No hay ingresos con los filtros indicados. Recuerde que solo cuentan las reservas <strong>Confirmadas</strong>.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tl-table">
+            <thead><tr><th>Fecha</th><th>Cancha</th><th class="text-center">Horas reservadas</th><th class="text-end">Ingreso</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Resultado.Items)
+            {
+                <tr>
+                    <td>@i.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@i.Cancha</td>
+                    <td class="text-center">@i.Horas</td>
+                    <td class="text-end">S/ @i.Ingreso.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model='new PaginacionVM { Accion = "Ingresos", Controlador = "Reportes", Pagina = Model.Resultado.Pagina, TotalPaginas = Model.Resultado.TotalPaginas }' />
+}

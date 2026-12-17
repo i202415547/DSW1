@@ -1,0 +1,103 @@
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var esCliente = User.IsInRole(Roles.Cliente);
+    var nCarrito = esCliente ? Context.Session.ObtenerCarrito().Count : 0;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Turno Libre</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg tl-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand tl-brand" asp-controller="Home" asp-action="Index">
+                <span class="tl-logo">TL</span> Turno Libre
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav me-auto">
+                    @if (!autenticado)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                    }
+                    @if (esCliente)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Disponibilidad" asp-action="Index">Reservar</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Carrito" asp-action="Index">Mi carrito
+                                <span id="badgeCarrito" class="badge rounded-pill tl-badge">@nCarrito</span>
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reservas" asp-action="Mis">Mis reservas</a></li>
+                    }
+                    @if (esAdmin)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reportes" asp-action="Reservas">Reservas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Disponibilidad" asp-action="Index">Disponibilidad</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Canchas" asp-action="Index">Canchas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Reportes</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Reportes" asp-action="Reservas">Reservas</a></li>
+                                <li><a class="dropdown-item" asp-controller="Reportes" asp-action="Ingresos">Ingresos</a></li>
+                                <li><a class="dropdown-item" asp-controller="Reportes" asp-action="Ocupacion">Ocupación por franja</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    @if (autenticado)
+                    {
+                        <span class="small text-muted d-none d-lg-inline">@(User.Identity?.Name) <span class="badge text-bg-light border">@(esAdmin ? "Administrador" : "Cliente")</span></span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Login">Ingresar</a>
+                        <a class="btn btn-tl btn-sm" asp-controller="Account" asp-action="Registro">Crear cuenta</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        @if (TempData["Mensaje"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Mensaje"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="tl-footer py-3 mt-4">
+        <div class="container small text-muted d-flex flex-wrap justify-content-between">
+            <span>Turno Libre · Reserva de canchas deportivas de barrio</span>
+            <span>Desarrollo de Servicios Web I · Cibertec</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

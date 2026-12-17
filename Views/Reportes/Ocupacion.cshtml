@@ -1,0 +1,76 @@
+@model ReporteOcupacionVM
+@{
+    ViewData["Title"] = "Ocupación por franja horaria";
+    var f = Model.Filtro;
+    var pico = Model.Filas.OrderByDescending(x => x.PctOcupacion).FirstOrDefault();
+    var valle = Model.Filas.OrderBy(x => x.PctOcupacion).FirstOrDefault();
+}
+
+<h2 class="h4 mb-3">Ocupación por franja horaria</h2>
+
+<form method="get" class="card tl-card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Desde</label>
+            <input type="date" name="Desde" class="form-control" value="@(f.Desde?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Hasta</label>
+            <input type="date" name="Hasta" class="form-control" value="@(f.Hasta?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Cancha</label>
+            <select name="IdCancha" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var c in Model.Canchas)
+                {
+                    <option value="@c.Value" selected="@(f.IdCancha.HasValue && f.IdCancha.Value.ToString() == c.Value)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-tl">Consultar</button>
+            <a class="btn btn-outline-secondary" asp-action="Ocupacion">Últimos 30 días</a>
+        </div>
+    </div>
+</form>
+
+@if (pico != null && pico.HorasReservadas > 0)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="card tl-card"><div class="card-body">
+            <div class="small text-muted">Franja de mayor ocupación (hora pico)</div>
+            <div class="fs-5 fw-bold text-tl">@pico.Rango · @pico.PctOcupacion.ToString("0.0", CultureInfo.InvariantCulture)%</div>
+        </div></div></div>
+        <div class="col-md-6"><div class="card tl-card"><div class="card-body">
+            <div class="small text-muted">Franja de menor ocupación (hora valle)</div>
+            <div class="fs-5 fw-bold">@(valle?.Rango) · @valle.PctOcupacion.ToString("0.0", CultureInfo.InvariantCulture)%</div>
+        </div></div></div>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle tl-table">
+        <thead><tr><th>Franja</th><th class="text-center">Horas reservadas</th><th class="text-center">Horas disponibles</th><th style="min-width:220px">Ocupación</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model.Filas)
+        {
+            var pct = o.PctOcupacion.ToString("0.0", CultureInfo.InvariantCulture);
+            <tr>
+                <td class="fw-semibold">@o.Rango</td>
+                <td class="text-center">@o.HorasReservadas</td>
+                <td class="text-center">@o.HorasDisponibles</td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar tl-bar" style="width:@(pct)%"></div>
+                        </div>
+                        <span class="small" style="width:3.2rem">@(pct)%</span>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted">Ocupación = horas reservadas (Pendientes y Confirmadas) ÷ horas disponibles (días del rango × canchas activas). Sirve para decidir en qué franjas conviene una tarifa distinta.</p>

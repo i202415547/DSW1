@@ -1,0 +1,95 @@
+@model ReporteReservasVM
+@{
+    ViewData["Title"] = "Reporte de reservas";
+    var f = Model.Filtro;
+    var volver = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
+}
+
+<h2 class="h4 mb-3">Reservas</h2>
+
+<form method="get" class="card tl-card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Juego desde</label>
+            <input type="date" name="Desde" class="form-control" value="@(f.Desde?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Juego hasta</label>
+            <input type="date" name="Hasta" class="form-control" value="@(f.Hasta?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Cancha</label>
+            <select name="IdCancha" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var c in Model.Canchas)
+                {
+                    <option value="@c.Value" selected="@(f.IdCancha.HasValue && f.IdCancha.Value.ToString() == c.Value)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Estado</label>
+            <select name="Estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var e in new[] { "Pendiente", "Confirmada", "Cancelada" })
+                {
+                    <option value="@e" selected="@(f.Estado == e)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-tl">Filtrar</button>
+            <a class="btn btn-outline-secondary" asp-action="Reservas">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted small mb-2">Total de reservas encontradas: <strong>@Model.Resultado.Total</strong></p>
+
+@if (!Model.Resultado.Items.Any())
+{
+    <div class="alert alert-info">No se encontraron reservas con los filtros indicados.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tl-table">
+            <thead>
+                <tr><th>Código</th><th>Cliente</th><th>Fecha de juego</th><th class="text-center">Horas</th><th class="text-end">Total</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Resultado.Items)
+            {
+                <tr>
+                    <td class="fw-semibold">@r.CodigoReserva</td>
+                    <td>@r.Cliente</td>
+                    <td>@(r.FechaJuego.HasValue ? r.FechaJuego.Value.ToString("dd/MM/yyyy") : "-")</td>
+                    <td class="text-center">@r.Horas</td>
+                    <td class="text-end">S/ @r.Total.ToString("N2")</td>
+                    <td><span class="badge @EstadoUi.Clase(r.Estado)">@r.Estado</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Reservas" asp-action="Detalle" asp-route-id="@r.IdReserva">Ver</a>
+                        @if (r.Estado == "Pendiente")
+                        {
+                            <form asp-controller="Reservas" asp-action="Confirmar" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.IdReserva" />
+                                <input type="hidden" name="returnUrl" value="@volver" />
+                                <button type="submit" class="btn btn-sm btn-success">Confirmar</button>
+                            </form>
+                        }
+                        @if (r.Estado != "Cancelada")
+                        {
+                            <form asp-controller="Reservas" asp-action="Cancelar" method="post" class="d-inline" onsubmit="return confirm('¿Cancelar esta reserva?');">
+                                <input type="hidden" name="id" value="@r.IdReserva" />
+                                <input type="hidden" name="returnUrl" value="@volver" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model='new PaginacionVM { Accion = "Reservas", Controlador = "Reportes", Pagina = Model.Resultado.Pagina, TotalPaginas = Model.Resultado.TotalPaginas }' />
+}

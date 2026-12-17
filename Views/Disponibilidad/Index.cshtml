@@ -1,0 +1,73 @@
+@model List<Cancha>
+@{
+    ViewData["Title"] = "Disponibilidad";
+    var puedeReservar = (bool)(ViewBag.PuedeReservar ?? false);
+}
+
+<h2 class="h4 mb-3">@(puedeReservar ? "Reservar una cancha" : "Disponibilidad de canchas")</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No hay canchas activas por el momento.</div>
+}
+else
+{
+    <div class="row g-3">
+        @Html.AntiForgeryToken()
+        <div class="col-lg-4">
+            <div class="card tl-card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="selCancha" class="form-label">Cancha</label>
+                        <select id="selCancha" class="form-select">
+                            @foreach (var c in Model)
+                            {
+                                <option value="@c.IdCancha">@c.Nombre (@c.Tipo)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="txtFecha" class="form-label">Fecha</label>
+                        <input type="date" id="txtFecha" class="form-control" min="@ViewBag.FechaMin" max="@ViewBag.FechaMax" value="@ViewBag.FechaMin" />
+                    </div>
+                    <div class="small">
+                        <div class="fw-semibold mb-1">Leyenda</div>
+                        <span class="leyenda slot-libre"></span> Libre
+                        <span class="leyenda slot-ocupada ms-2"></span> Ocupada
+                        <span class="leyenda slot-carrito ms-2"></span> En su carrito
+                        <span class="leyenda slot-retenida ms-2"></span> Por confirmar
+                        <span class="leyenda slot-pasada ms-2"></span> Ya pasó
+                    </div>
+                    @if (puedeReservar)
+                    {
+                        <hr />
+                        <a class="btn btn-tl w-100" asp-controller="Carrito" asp-action="Index">Ver mi carrito</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div id="avisoDisp" class="alert d-none" role="alert"></div>
+            <h3 class="h6 text-muted mb-2" id="tituloHoras">Horas del día</h3>
+            <div id="gridHoras" class="row g-2"></div>
+        </div>
+    </div>
+
+    <h3 class="h5 mt-4">Mapa semanal de disponibilidad</h3>
+    <p class="small text-muted">Los 7 días a partir de la fecha elegida. Haga clic en un día para ver sus horas.</p>
+    <div id="mapaSemana" class="table-responsive"></div>
+}
+
+@section Scripts {
+    <script>
+        window.TL = {
+            urlHoras: '@Url.Action("Horas", "Disponibilidad")',
+            urlSemana: '@Url.Action("Semana", "Disponibilidad")',
+            urlAgregar: '@Url.Action("Agregar", "Carrito")',
+            urlHub: '/hubs/disponibilidad',
+            puedeReservar: @(puedeReservar ? "true" : "false")
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/disponibilidad.js" asp-append-version="true"></script>
+}

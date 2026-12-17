@@ -1,0 +1,60 @@
+@model CarritoVM
+@{ ViewData["Title"] = "Mi carrito"; }
+
+<h2 class="h4 mb-3">Mi carrito de reservas</h2>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">
+        Su carrito está vacío. <a asp-controller="Disponibilidad" asp-action="Index">Elija las horas que desea reservar</a>.
+    </div>
+}
+else
+{
+    if (Model.Ocupados.Any())
+    {
+        <div class="alert alert-danger">
+            Algunas horas ya fueron tomadas por otro cliente. Quítelas del carrito para poder confirmar.
+        </div>
+    }
+    <div class="table-responsive">
+        <table class="table align-middle tl-table">
+            <thead><tr><th>Fecha</th><th>Horario</th><th>Cancha</th><th class="text-end">Precio</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                var ocupada = Model.Ocupados.Contains($"{i.IdCancha}|{i.Fecha}|{i.Hora}");
+                <tr class="@(ocupada ? "table-danger" : "")">
+                    <td>@i.FechaTexto</td>
+                    <td>@i.Rango @if (ocupada) { <span class="badge text-bg-danger ms-1">Ocupada</span> }</td>
+                    <td>@i.NombreCancha</td>
+                    <td class="text-end">S/ @i.Precio.ToString("N2")</td>
+                    <td class="text-end">
+                        <form asp-action="Quitar" method="post" class="d-inline">
+                            <input type="hidden" name="fecha" value="@i.Fecha" />
+                            <input type="hidden" name="idCancha" value="@i.IdCancha" />
+                            <input type="hidden" name="hora" value="@i.Hora" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr><th colspan="3" class="text-end">Total (@Model.Items.Count @(Model.Items.Count == 1 ? "hora" : "horas"))</th>
+                    <th class="text-end">S/ @Model.Total.ToString("N2")</th><th></th></tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="Confirmar" method="post">
+            <button type="submit" class="btn btn-tl" disabled="@(Model.Ocupados.Any())">Confirmar reserva</button>
+        </form>
+        <a class="btn btn-outline-secondary" asp-controller="Disponibilidad" asp-action="Index">Seguir agregando horas</a>
+        <form asp-action="Vaciar" method="post" onsubmit="return confirm('¿Vaciar el carrito?');">
+            <button type="submit" class="btn btn-link text-danger">Vaciar carrito</button>
+        </form>
+    </div>
+    <p class="small text-muted mt-3">Al confirmar, todas las horas se registran juntas. Si alguna ya fue tomada, no se guarda ninguna y podrá ajustar su carrito. La reserva queda <strong>Pendiente</strong> hasta que el local la confirme.</p>
+}

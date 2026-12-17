@@ -1,0 +1,50 @@
+@model UsuarioFormVM
+@{
+    var esNuevo = Model.IdUsuario == 0;
+    ViewData["Title"] = esNuevo ? "Nuevo usuario" : "Editar usuario";
+}
+
+<h2 class="h4 mb-3">@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-7 col-lg-5">
+        <form asp-action="@(esNuevo ? "Crear" : "Editar")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="IdUsuario" />
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" maxlength="100" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" maxlength="150" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Rol" class="form-label"></label>
+                <select asp-for="Rol" class="form-select">
+                    <option value="Cliente">Cliente</option>
+                    <option value="Administrador">Administrador</option>
+                </select>
+                <span asp-validation-for="Rol" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">@(esNuevo ? "Obligatoria para un usuario nuevo." : "Déjela vacía para conservar la contraseña actual.")</div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Activo" class="form-check-input" />
+                <label asp-for="Activo" class="form-check-label">Usuario activo</label>
+            </div>
+
+            <button type="submit" class="btn btn-tl">@(esNuevo ? "Registrar" : "Guardar cambios")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,56 @@
+@{ ViewData["Title"] = "Inicio"; }
+
+<section class="tl-hero rounded-4 p-4 p-md-5 mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <span class="badge tl-chip mb-3">Canchas de barrio · Lima</span>
+            <h1 class="display-5 fw-bold">Tu hora, tu cancha, <span class="text-tl">sin cruces</span>.</h1>
+            <p class="lead mt-3">Reserva varias horas en una sola confirmación, mira la disponibilidad de la semana y olvídate de las llamadas y los mensajes para coordinar el partido.</p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    if (User.IsInRole(Roles.Administrador))
+                    {
+                        <a class="btn btn-tl btn-lg" asp-controller="Reportes" asp-action="Reservas">Ir al panel de reservas</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-tl btn-lg" asp-controller="Disponibilidad" asp-action="Index">Reservar una cancha</a>
+                    }
+                }
+                else
+                {
+                    <a class="btn btn-tl btn-lg" asp-controller="Account" asp-action="Registro">Crear mi cuenta</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Ya tengo cuenta</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="tl-pitch">
+                <div class="tl-pitch-line"></div><div class="tl-pitch-circle"></div>
+                <span class="tl-dot d1"></span><span class="tl-dot d2"></span><span class="tl-dot d3"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100 tl-card"><div class="card-body">
+            <h5 class="card-title">Cero cruces de horario</h5>
+            <p class="card-text text-muted">La base de datos impide que una misma cancha, fecha y hora se reserve dos veces, incluso si dos personas confirman al mismo tiempo.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 tl-card"><div class="card-body">
+            <h5 class="card-title">Carrito de horas</h5>
+            <p class="card-text text-muted">Arma tu partido con varias horas o canchas y confirma todo en un solo paso. Si una hora ya fue tomada, no se guarda nada a medias.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 tl-card"><div class="card-body">
+            <h5 class="card-title">Tarifa de día y de noche</h5>
+            <p class="card-text text-muted">Cada cancha tiene su precio por hora de día y de noche; el total se calcula automáticamente al reservar.</p>
+        </div></div>
+    </div>
+</div>
